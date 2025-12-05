@@ -22,7 +22,7 @@ class ScheduleNotifier extends StateNotifier<AsyncValue<List<Schedule>>> {
         return;
       }
 
-      final schedulesData = LocalStorageService.schedule.values
+      final schedulesData = LocalStorageService.schedules.values
           .where((schedule) => schedule['user_id'] == currentUser)
           .map((json) => Schedule.fromJson(Map<String, dynamic>.from(json)))
           .toList();
@@ -58,7 +58,7 @@ class ScheduleNotifier extends StateNotifier<AsyncValue<List<Schedule>>> {
         createdAt: DateTime.now(),
       );
 
-      await LocalStorageService.schedule.put(scheduleId, schedule.toJson());
+      await LocalStorageService.schedules.put(scheduleId, schedule.toJson());
       await _loadSchedules();
     } catch (e) {
       state = AsyncValue.error(e, StackTrace.current);
@@ -67,7 +67,7 @@ class ScheduleNotifier extends StateNotifier<AsyncValue<List<Schedule>>> {
 
   Future<void> deleteSchedule(String scheduleId) async {
     try {
-      await LocalStorageService.schedule.delete(scheduleId);
+      await LocalStorageService.schedules.delete(scheduleId);
       await _loadSchedules();
     } catch (e) {
       state = AsyncValue.error(e, StackTrace.current);

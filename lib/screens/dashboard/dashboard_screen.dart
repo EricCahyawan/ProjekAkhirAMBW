@@ -2,10 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../tasks/tasks_screen.dart';
 import '../schedule/schedule_screen.dart';
-import '../habits/habits_screen.dart';
 import '../profile/profile_screen.dart';
 import '../../providers/tasks_provider.dart';
-import '../../providers/habits_provider.dart';
 import '../../providers/schedule_provider.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
@@ -20,7 +18,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   final List<Widget> _screens = [
     const DashboardHome(),
-    const HabitsScreen(),
     const ScheduleScreen(),
     const TasksScreen(),
     const ProfileScreen(),
@@ -38,10 +35,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           BottomNavigationBarItem(
             icon: Icon(Icons.home),
             label: 'Home',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.track_changes),
-            label: 'Habit',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.schedule),
@@ -67,7 +60,6 @@ class DashboardHome extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tasks = ref.watch(tasksProvider);
-    final habits = ref.watch(habitsProvider);
     final schedules = ref.watch(scheduleProvider);
 
     return Scaffold(
@@ -85,34 +77,15 @@ class DashboardHome extends ConsumerWidget {
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: _SummaryCard(
-                    title: 'Tugas Pending',
-                    value: tasks.when(
-                      data: (taskList) => taskList.where((t) => t.status.name != 'done').length.toString(),
-                      loading: () => '...',
-                      error: (_, __) => '0',
-                    ),
-                    icon: Icons.task_alt,
-                    color: Colors.orange,
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: _SummaryCard(
-                    title: 'Habit Hari Ini',
-                    value: habits.when(
-                      data: (habitList) => habitList.length.toString(),
-                      loading: () => '...',
-                      error: (_, __) => '0',
-                    ),
-                    icon: Icons.track_changes,
-                    color: Colors.green,
-                  ),
-                ),
-              ],
+            _SummaryCard(
+              title: 'Tugas Pending',
+              value: tasks.when(
+                data: (taskList) => taskList.where((t) => t.status.name != 'done').length.toString(),
+                loading: () => '...',
+                error: (_, __) => '0',
+              ),
+              icon: Icons.task_alt,
+              color: Colors.orange,
             ),
             const SizedBox(height: 16),
             const Text(

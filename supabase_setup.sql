@@ -1,4 +1,5 @@
 -- Supabase Database Setup untuk Student Productivity App
+-- Fokus pada 3 fitur utama: Autentikasi, Jadwal Kuliah, Manajemen Tugas
 
 -- 1. Tabel Profiles (User Profile)
 CREATE TABLE profiles (
@@ -6,7 +7,6 @@ CREATE TABLE profiles (
     email TEXT NOT NULL,
     full_name TEXT NOT NULL,
     jurusan TEXT,
-    avatar_url TEXT,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
@@ -22,8 +22,8 @@ CREATE TABLE tasks (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- 3. Tabel Schedule (Jadwal Kuliah)
-CREATE TABLE schedule (
+-- 3. Tabel Schedules (Jadwal Kuliah)
+CREATE TABLE schedules (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
     nama_matkul TEXT NOT NULL,
@@ -35,80 +35,29 @@ CREATE TABLE schedule (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- 4. Tabel Habits (Pelacak Habit)
-CREATE TABLE habits (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
-    nama_habit TEXT NOT NULL,
-    frekuensi TEXT CHECK (frekuensi IN ('daily', 'weekly')) DEFAULT 'daily',
-    waktu TEXT,
-    progress INTEGER DEFAULT 0,
-    target INTEGER NOT NULL DEFAULT 1,
-    tanggal DATE DEFAULT CURRENT_DATE,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-);
-
 -- Row Level Security (RLS) Policies
 
 -- Enable RLS
 ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE tasks ENABLE ROW LEVEL SECURITY;
-ALTER TABLE schedule ENABLE ROW LEVEL SECURITY;
-ALTER TABLE habits ENABLE ROW LEVEL SECURITY;
+ALTER TABLE schedules ENABLE ROW LEVEL SECURITY;
 
--- Profiles policies
-CREATE POLICY "Users can view own profile" ON profiles
-    FOR SELECT USING (auth.uid() = id);
-
-CREATE POLICY "Users can update own profile" ON profiles
-    FOR UPDATE USING (auth.uid() = id);
-
-CREATE POLICY "Users can insert own profile" ON profiles
-    FOR INSERT WITH CHECK (auth.uid() = id);
+-- Profiles policies (simplified)
+CREATE POLICY "Enable all for authenticated users on profiles" ON profiles
+    FOR ALL USING (auth.role() = 'authenticated');
 
 -- Tasks policies
-CREATE POLICY "Users can view own tasks" ON tasks
-    FOR SELECT USING (auth.uid() = user_id);
+CREATE POLICY "Enable all for authenticated users on tasks" ON tasks
+    FOR ALL USING (auth.role() = 'authenticated');
 
-CREATE POLICY "Users can insert own tasks" ON tasks
-    FOR INSERT WITH CHECK (auth.uid() = user_id);
+-- Schedules policies
+CREATE POLICY "Enable all for authenticated users on schedules" ON schedules
+    FOR ALL USING (auth.role() = 'authenticated');
 
-CREATE POLICY "Users can update own tasks" ON tasks
-    FOR UPDATE USING (auth.uid() = user_id);
 
-CREATE POLICY "Users can delete own tasks" ON tasks
-    FOR DELETE USING (auth.uid() = user_id);
-
--- Schedule policies
-CREATE POLICY "Users can view own schedule" ON schedule
-    FOR SELECT USING (auth.uid() = user_id);
-
-CREATE POLICY "Users can insert own schedule" ON schedule
-    FOR INSERT WITH CHECK (auth.uid() = user_id);
-
-CREATE POLICY "Users can update own schedule" ON schedule
-    FOR UPDATE USING (auth.uid() = user_id);
-
-CREATE POLICY "Users can delete own schedule" ON schedule
-    FOR DELETE USING (auth.uid() = user_id);
-
--- Habits policies
-CREATE POLICY "Users can view own habits" ON habits
-    FOR SELECT USING (auth.uid() = user_id);
-
-CREATE POLICY "Users can insert own habits" ON habits
-    FOR INSERT WITH CHECK (auth.uid() = user_id);
-
-CREATE POLICY "Users can update own habits" ON habits
-    FOR UPDATE USING (auth.uid() = user_id);
-
-CREATE POLICY "Users can delete own habits" ON habits
-    FOR DELETE USING (auth.uid() = user_id);
 
 -- Indexes untuk performa
 CREATE INDEX idx_tasks_user_id ON tasks(user_id);
 CREATE INDEX idx_tasks_deadline ON tasks(deadline);
-CREATE INDEX idx_schedule_user_id ON schedule(user_id);
-CREATE INDEX idx_schedule_hari ON schedule(hari);
-CREATE INDEX idx_habits_user_id ON habits(user_id);
-CREATE INDEX idx_habits_tanggal ON habits(tanggal);
+CREATE INDEX idx_schedules_user_id ON schedules(user_id);
+CREATE INDEX idx_schedules_hari ON schedules(hari);

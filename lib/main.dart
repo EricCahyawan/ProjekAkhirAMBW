@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'services/local_storage_service.dart';
+import 'services/supabase_config.dart';
 import 'screens/auth/welcome_screen.dart';
 import 'screens/dashboard/dashboard_screen.dart';
 import 'providers/auth_provider.dart';
@@ -9,7 +9,7 @@ import 'providers/theme_provider.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
-  await LocalStorageService.initialize();
+  await SupabaseService.initialize();
   
   runApp(const ProviderScope(child: MyApp()));
 }

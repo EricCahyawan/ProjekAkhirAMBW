@@ -1,8 +1,5 @@
-import 'dart:convert';
-import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../auth/welcome_screen.dart';
@@ -15,35 +12,6 @@ class ProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
-  final ImagePicker _picker = ImagePicker();
-
-  Future<void> _pickImage() async {
-    final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
-    if (image != null) {
-      final user = ref.read(authProvider).value;
-      if (user != null) {
-        final bytes = await image.readAsBytes();
-        final base64String = base64Encode(bytes);
-        final updatedUser = user.copyWith(avatarPath: base64String);
-        await ref.read(authProvider.notifier).updateProfile(updatedUser);
-      }
-    }
-  }
-
-  void _viewImage(String base64Image) {
-    showDialog(
-      context: context,
-      builder: (context) => Dialog(
-        child: Container(
-          constraints: const BoxConstraints(maxWidth: 400, maxHeight: 400),
-          child: Image.memory(
-            base64Decode(base64Image),
-            fit: BoxFit.contain,
-          ),
-        ),
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -65,24 +33,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             padding: const EdgeInsets.all(16.0),
             child: Column(
               children: [
-                GestureDetector(
-                  onTap: user.avatarPath != null 
-                      ? () => _viewImage(user.avatarPath!) 
-                      : null,
-                  child: CircleAvatar(
-                    radius: 50,
-                    backgroundImage: user.avatarPath != null 
-                        ? MemoryImage(base64Decode(user.avatarPath!))
-                        : null,
-                    child: user.avatarPath == null 
-                        ? const Icon(Icons.person, size: 50)
-                        : null,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                TextButton(
-                  onPressed: _pickImage,
-                  child: const Text('Ubah Foto Profil'),
+                const CircleAvatar(
+                  radius: 50,
+                  child: Icon(Icons.person, size: 50),
                 ),
                 const SizedBox(height: 16),
                 Card(
@@ -123,18 +76,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.notifications),
-                    title: const Text('Notifikasi'),
-                    trailing: Switch(
-                      value: true,
-                      onChanged: (value) {
-                        // TODO: Implement notification settings
-                      },
-                    ),
-                  ),
-                ),
+
                 const Spacer(),
                 SizedBox(
                   width: double.infinity,

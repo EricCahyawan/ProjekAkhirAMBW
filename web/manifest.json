@@ -1,13 +1,15 @@
 {
-    "name": "student_productivity_app",
-    "short_name": "student_productivity_app",
+    "name": "Student Productivity App",
+    "short_name": "StudentApp",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#2196F3",
+    "theme_color": "#2196F3",
+    "description": "Aplikasi manajemen produktivitas mahasiswa dengan fitur tugas, jadwal, dan habit tracker",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
+    "categories": ["productivity", "education"],
+    "lang": "id",
     "icons": [
         {
             "src": "icons/Icon-192.png",
